@@ -1,0 +1,30 @@
+<!DOCTYPE html><html lang="es"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Lunaris Chat</title><link rel="stylesheet" href="style.css"></head><body>
+<div class="app"><div class="sidebar"><h2>LUNARIS <span style="color:#a78bfa">AI</span></h2>
+<button class="new" onclick="newChat()">+ Nuevo chat</button>
+<div class="menu"><div class="active">💬 Chats</div><div>⭐ Favoritos</div><div>🕘 Historial</div><div>⚙️ Ajustes</div></div>
+<div class="chats" id="recent"></div>
+<div class="premium"><div>👑 Lunaris Premium</div><p style="font-size:12px;color:#9a96b8">Desbloquea el poder completo (๑♡⌓♡๑)</p><button onclick="alert('Premium: contacta a Navi871 +502 5603 7776')">Mejora ahora</button></div>
+<div class="user"><div><div id="uName">User</div><div style="font-size:11px;color:#9a96b8" id="uPlan">gratuito</div></div></div></div>
+<div class="main"><div class="header"><div>Chat</div><div style="background:#1c1940;padding:6px 12px;border-radius:20px;font-size:12px">Modelo: Lunaris 4.0</div></div>
+<div class="msgs" id="msgs"></div>
+<div class="inputbar"><input id="msgInput" placeholder="Escribe tu mensaje... usa /img zorro magico" onkeydown="if(event.key==='Enter')send()"><button class="send" onclick="send()">✈</button></div></div></div>
+<script>
+let user=JSON.parse(localStorage.getItem('lunaris_user')||'null'); if(!user) location.href='index.html';
+uName.innerText=user.username; uPlan.innerText=user.plan;
+const msgsEl=document.getElementById('msgs'); let count=parseInt(localStorage.getItem('msgCount')||'0');
+function addMsg(t,who){const d=document.createElement('div');d.className='bubble '+who;d.innerHTML=t;msgsEl.appendChild(d);msgsEl.scrollTop=msgsEl.scrollHeight}
+addMsg('¡Hola, soy Lunaris AI! 👋<br>Estoy aquí para ayudarte con lo que necesites.<br>¿Qué te gustaría saber?','bot');
+async function send(){
+ const q=msgInput.value.trim(); if(!q) return;
+ if(user.plan!='premium'&&count>=5){addMsg('❀ Límite gratis alcanzado, compra premium con Navi871 (•ө•)♡','bot');return}
+ addMsg(q,'user'); msgInput.value=''; count++; localStorage.setItem('msgCount',count);
+ if(q.toLowerCase().startsWith('/img')||q.toLowerCase().startsWith('genera imagen')){
+   const prompt=q.replace('/img','').replace('genera imagen','').trim();
+   addMsg('🎨 Generando imagen...','bot'); const load=msgsEl.lastChild;
+   try{const r=await fetch('/api/img?q='+encodeURIComponent(prompt));const j=await r.json();load.innerHTML=`<img src="${j.image}" style="max-width:100%;border-radius:12px"><br>${prompt}`;}catch{load.innerHTML='Error img';} return;
+ }
+ addMsg('...','bot'); const load=msgsEl.lastChild;
+ try{const r=await fetch('/api/chat?q='+encodeURIComponent(q));const j=await r.json();load.innerHTML=j.response;}catch{load.innerHTML='Error';}
+}
+function newChat(){msgsEl.innerHTML='';addMsg('Nuevo chat (๑♡⌓♡๑)','bot')}
+</script></body></html>
