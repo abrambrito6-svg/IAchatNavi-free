@@ -6,31 +6,41 @@ const app = express()
 const PORT = process.env.PORT || 8000
 app.use(cors())
 app.use(express.json())
-app.use(express.static('.'))
+app.use(express.urlencoded({extended:true}))
+
 const DB_DIR = path.join(process.cwd(), 'Database')
-if (!fs.existsSync(DB_DIR)) fs.mkdirSync(DB_DIR, {recursive:true})
+try{ if(!fs.existsSync(DB_DIR)) fs.mkdirSync(DB_DIR,{recursive:true}) }catch(e){console.log(e)}
+
+app.use(express.static('.', { extensions: ['html'] }))
+
 app.post('/api/register', (req,res)=>{
-  const {username,email,password}=req.body
-  if(!username||!email||!password) return res.json({status:false,msg:'Faltan datos'})
-  const safe=username.replace(/[^a-zA-Z0-9_-]/g,'_')
-  const file=path.join(DB_DIR,safe+'.json')
-  if(fs.existsSync(file)) return res.json({status:false,msg:'Usuario ya existe w'})
-  const data={username,email,password,created:new Date().toISOString(),plan:'gratuito',chats:[]}
-  fs.writeFileSync(file, JSON.stringify(data,null,2))
-  res.json({status:true,user:data})
+  try{
+    const {username,email,password}=req.body
+    console.log('register attempt', req.body)
+    if(!username||!email||!password) return res.json({status:false,msg:'Faltan datos'})
+    const safe=username.replace(/[^a-zA-Z0-9_-]/g,'_')
+    const file=path.join(DB_DIR,safe+'.json')
+    if(fs.existsSync(file)) return res.json({status:false,msg:'Usuario ya existe'})
+    const data={username,email,password,created:new Date().toISOString(),plan:'gratuito'}
+    fs.writeFileSync(file, JSON.stringify(data,null,2))
+    return res.json({status:true,user:data})
+  }catch(e){ console.error(e); return res.status(500).json({status:false,msg:e.message}) }
 })
+
 app.post('/api/login',(req,res)=>{
-  const {username,password}=req.body
-  const safe=username.replace(/[^a-zA-Z0-9_-]/g,'_')
-  const file=path.join(DB_DIR,safe+'.json')
-  if(!fs.existsSync(file)) return res.json({status:false,msg:'No existe'})
-  const data=JSON.parse(fs.readFileSync(file,'utf8'))
-  if(data.password!==password) return res.json({status:false,msg:'Contraseña incorrecta'})
-  res.json({status:true,user:data})
+  try{
+    const {username,password}=req.body
+    const safe=username.replace(/[^a-zA-Z0-9_-]/g,'_')
+    const file=path.join(DB_DIR,safe+'.json')
+    if(!fs.existsSync(file)) return res.json({status:false,msg:'No existe'})
+    const data=JSON.parse(fs.readFileSync(file,'utf8'))
+    if(data.password!==password) return res.json({status:false,msg:'Incorrecta'})
+    return res.json({status:true,user:data})
+  }catch(e){ return res.status(500).json({status:false,msg:e.message}) }
 })
+
 app.get('/api/chat', async (req,res)=>{
   const q=req.query.q
-  if(!q) return res.json({response:'no query'})
   try{
     let r=await fetch(`https://nyxdlapi.vercel.app/api/ai/chat?apikey=nyx_KThjLiCptE_JO2gqkZcBwflXPNpTKOPj&prompt=${encodeURIComponent(q)}`)
     let j=await r.json()
@@ -46,8 +56,9 @@ app.get('/api/chat', async (req,res)=>{
     let j=await r.json()
     if(j?.resultado?.respuesta) return res.json({response:j.resultado.respuesta})
   }catch{}
-  res.json({response:'⚠️ Todas las APIs caídas, intenta luego (•ө•)♡'})
+  res.json({response:'APIs caídas w'})
 })
+
 app.get('/api/img', async (req,res)=>{
   const q=req.query.q
   try{
@@ -57,4 +68,5 @@ app.get('/api/img', async (req,res)=>{
   }catch{}
   res.json({image:`https://image.pollinations.ai/prompt/${encodeURIComponent(q)}?nologo=true`})
 })
-app.listen(PORT,()=>console.log(`Lunaris corriendo en http://localhost:${PORT}`))
+
+app.listen(PORT,()=>console.log(`LIVE en ${PORT}`))
