@@ -1,53 +1,12 @@
-<script>
-function switchTab(t){
- document.getElementById('formReg').style.display=t==='reg'?'block':'none';
- document.getElementById('formLogin').style.display=t==='login'?'block':'none';
- document.getElementById('tReg').classList.toggle('active',t==='reg');
- document.getElementById('tLogin').classList.toggle('active',t==='login');
-}
-document.getElementById('tLogin').onclick=()=>switchTab('login');
-document.getElementById('tReg').onclick=()=>switchTab('reg');
-
-async function register(){
- const btn = document.querySelector('#formReg .btn');
- try{
-  const u = document.getElementById('rUser').value.trim();
-  const e = document.getElementById('rEmail').value.trim();
-  const p = document.getElementById('rPass').value;
-  const p2 = document.getElementById('rPass2').value;
-  if(!u||!e||!p) return alert('Completa todo w');
-  if(p!==p2) return alert('Contraseñas no coinciden');
-  btn.innerText='Creando...'; btn.disabled=true;
-  const res = await fetch('/api/register',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({username:u,email:e,password:p})});
-  const j = await res.json();
-  if(!j.status){ btn.innerText='Registrarse'; btn.disabled=false; return alert(j.msg); }
-  localStorage.setItem('lunaris_user', JSON.stringify(j.user));
-  alert('✅ Registrado! Bienvenido '+u+' (˶ᵔ ᵕ ᵔ˶)♡');
-  location.href='chat.html';
- }catch(err){
-  alert('Error: '+err.message); btn.innerText='Registrarse'; btn.disabled=false;
-  console.error(err);
- }
-}
-async function login(){
- try{
-  const u = document.getElementById('lUser').value.trim();
-  const p = document.getElementById('lPass').value;
-  const res=await fetch('/api/login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({username:u,password:p})});
-  const j=await res.json(); if(!j.status) return alert(j.msg);
-  localStorage.setItem('lunaris_user',JSON.stringify(j.user)); location.href='chat.html';
- }catch(e){ alert('Error login: '+e.message) }
-}
-</script>
 <!DOCTYPE html><html lang="es"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Lunaris AI</title><link rel="stylesheet" href="style.css"></head><body>
-<div class="top"><h1>LUNARIS <span>AI</span></h1><p>Tu inteligencia, sin límites. By Navi871 ❀</p></div>
+<div class="top"><h1>LUNARIS <span>AI</span></h1><p>Tu inteligencia, sin límites. By Navi871</p></div>
 <div class="card"><div class="tabs"><button id="tLogin">Iniciar sesión</button><button id="tReg" class="active">Registrarse</button></div>
-<div id="formReg"><h3 style="text-align:center">Crea tu cuenta</h3><p style="text-align:center;color:var(--muted);font-size:13px;margin:6px 0 14px">Únete y comienza a conversar con IA.</p>
+<div id="formReg"><h3 style="text-align:center">Crea tu cuenta</h3><p style="text-align:center;color:#9a96b8;font-size:13px;margin:6px 0 14px">Únete y comienza a conversar con IA.</p>
 <div class="input"><input id="rUser" placeholder="Nombre de usuario"></div>
 <div class="input"><input id="rEmail" placeholder="Correo electrónico"></div>
 <div class="input"><input id="rPass" type="password" placeholder="Contraseña"></div>
 <div class="input"><input id="rPass2" type="password" placeholder="Confirmar contraseña"></div>
-<button class="btn" onclick="register()">Registrarse</button>
+<button class="btn" id="btnReg" onclick="register()">Registrarse</button>
 <div class="divider">o continúa con</div><div class="social"><button>Google</button><button>GitHub</button></div>
 <div class="footer">¿Ya tienes cuenta? <a href="#" onclick="switchTab('login')">Inicia sesión</a></div></div>
 <div id="formLogin" style="display:none"><h3 style="text-align:center">Bienvenido</h3>
@@ -56,7 +15,7 @@ async function login(){
 <button class="btn" onclick="login()">Iniciar sesión</button>
 <div class="footer"><a href="#" onclick="switchTab('reg')">Regístrate</a></div></div></div>
 <div class="badges"><div>🧠 IA avanzada</div><div>⚡ Respuestas rápidas</div><div>🛡️ Privado y seguro</div></div>
-<p style="text-align:center;color:#5a567a;font-size:12px">© 2026 Lunaris AI. Todos los derechos reservados. By Navi871</p>
+<p style="text-align:center;color:#5a567a;font-size:12px">© 2026 Lunaris AI. By Navi871</p>
 <script>
 function switchTab(t){
  document.getElementById('formReg').style.display=t==='reg'?'block':'none';
@@ -67,17 +26,29 @@ function switchTab(t){
 document.getElementById('tLogin').onclick=()=>switchTab('login');
 document.getElementById('tReg').onclick=()=>switchTab('reg');
 async function register(){
- const u=rUser.value.trim(), e=rEmail.value.trim(), p=rPass.value, p2=rPass2.value;
- if(!u||!e||!p) return alert('Completa todo');
- if(p!==p2) return alert('No coinciden');
- const res=await fetch('/api/register',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({username:u,email:e,password:p})});
- const j=await res.json(); if(!j.status) return alert(j.msg);
- localStorage.setItem('lunaris_user',JSON.stringify(j.user)); location.href='chat.html';
+ const btn=document.getElementById('btnReg');
+ try{
+  const u=document.getElementById('rUser').value.trim();
+  const e=document.getElementById('rEmail').value.trim();
+  const p=document.getElementById('rPass').value;
+  const p2=document.getElementById('rPass2').value;
+  if(!u||!e||!p) return alert('Completa todo w');
+  if(p!==p2) return alert('No coinciden');
+  btn.innerText='Creando...'; btn.disabled=true;
+  const res=await fetch('/api/register',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({username:u,email:e,password:p})});
+  const j=await res.json();
+  if(!j.status){btn.innerText='Registrarse'; btn.disabled=false; return alert(j.msg);}
+  localStorage.setItem('lunaris_user',JSON.stringify(j.user));
+  alert('Registrado!'); location.href='chat.html';
+ }catch(err){alert('Error: '+err.message); btn.innerText='Registrarse'; btn.disabled=false;}
 }
 async function login(){
- const u=lUser.value.trim(), p=lPass.value;
- const res=await fetch('/api/login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({username:u,password:p})});
- const j=await res.json(); if(!j.status) return alert(j.msg);
- localStorage.setItem('lunaris_user',JSON.stringify(j.user)); location.href='chat.html';
+ try{
+  const u=document.getElementById('lUser').value.trim();
+  const p=document.getElementById('lPass').value;
+  const res=await fetch('/api/login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({username:u,password:p})});
+  const j=await res.json(); if(!j.status) return alert(j.msg);
+  localStorage.setItem('lunaris_user',JSON.stringify(j.user)); location.href='chat.html';
+ }catch(e){alert('Error login: '+e.message)}
 }
 </script></body></html>
